@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FlowDesk — Task Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --bg2: #111113;
+  --bg3: #18181b;
+  --bg4: #1e1e22;
+  --border: #2a2a2f;
+  --border2: #33333a;
+  --text: #e8e8ed;
+  --text2: #a0a0ab;
+  --text3: #6b6b78;
+  --accent: #4f8ef7;
+  --accent2: #3d7af5;
+  --accent-dim: rgba(79,142,247,0.12);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --yellow: #f59e0b;
+  --yellow-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --orange: #f97316;
+  --sidebar-w: 230px;
+  --header-h: 52px;
+  --radius: 8px;
+  --radius2: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; overflow: hidden; height: 100vh; }
+
+/* ─── LOGIN ─────────────────────────────────────────── */
+#login-screen {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+.login-card {
+  width: 380px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius2); padding: 40px; text-align: center;
+}
+.login-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.login-logo-icon {
+  width: 36px; height: 36px; background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff;
+}
+.login-logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+.login-sub { color: var(--text3); font-size: 12px; margin-bottom: 32px; }
+.login-label { display: block; text-align: left; font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.login-input {
+  width: 100%; background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: var(--radius); color: var(--text); font-size: 13px; padding: 10px 12px;
+  outline: none; transition: border 0.2s; margin-bottom: 14px; font-family: inherit;
+}
+.login-input:focus { border-color: var(--accent); }
+.login-btn {
+  width: 100%; background: var(--accent); color: #fff; border: none;
+  border-radius: var(--radius); padding: 11px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background 0.2s; margin-top: 6px;
+}
+.login-btn:hover { background: var(--accent2); }
+.login-error { color: var(--red); font-size: 12px; margin-top: 10px; }
+
+/* ─── APP SHELL ─────────────────────────────────────── */
+#app { display: none; height: 100vh; flex-direction: column; }
+#app.visible { display: flex; }
+
+/* ─── HEADER ─────────────────────────────────────────── */
+header {
+  height: var(--header-h); background: var(--bg2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+  flex-shrink: 0; z-index: 100; position: relative;
+}
+.logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.logo-icon {
+  width: 28px; height: 28px; background: var(--accent); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff;
+}
+.logo-name { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.logo-name span { color: var(--accent); }
+.header-sep { width: 1px; height: 20px; background: var(--border); }
+.header-breadcrumb { color: var(--text3); font-size: 12px; }
+.header-breadcrumb span { color: var(--text2); }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.header-search {
+  background: var(--bg4); border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; align-items: center; padding: 0 10px; gap: 7px; height: 32px; width: 200px;
+}
+.header-search input {
+  background: none; border: none; outline: none; color: var(--text); font-size: 12px; width: 100%; font-family: inherit;
+}
+.header-search input::placeholder { color: var(--text3); }
+.avatar {
+  width: 28px; height: 28px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff;
+  cursor: pointer;
+}
+.avatar-menu {
+  position: absolute; right: 16px; top: 44px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); min-width: 180px; z-index: 200; display: none; overflow: hidden;
+}
+.avatar-menu.open { display: block; }
+.avatar-menu-header { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.avatar-menu-header .name { font-weight: 600; font-size: 13px; }
+.avatar-menu-header .role { color: var(--text3); font-size: 11px; margin-top: 2px; }
+.avatar-menu-item {
+  padding: 9px 14px; cursor: pointer; font-size: 12px; color: var(--text2);
+  display: flex; align-items: center; gap: 8px; transition: background 0.15s;
+}
+.avatar-menu-item:hover { background: var(--bg4); color: var(--text); }
+.avatar-menu-item.danger { color: var(--red); }
+
+/* ─── BODY ─────────────────────────────────────────── */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* ─── SIDEBAR ─────────────────────────────────────── */
+aside {
+  width: var(--sidebar-w); background: var(--bg2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; overflow-x: hidden;
+}
+.sidebar-section { padding: 12px 10px 4px; }
+.sidebar-section-label {
+  font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase;
+  letter-spacing: 0.7px; padding: 0 6px; margin-bottom: 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px;
+  cursor: pointer; font-size: 12.5px; color: var(--text2); transition: all 0.15s; position: relative;
+  text-decoration: none; user-select: none;
+}
+.nav-item:hover { background: var(--bg4); color: var(--text); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent); font-weight: 500; }
+.nav-item .icon { width: 16px; text-align: center; opacity: 0.7; }
+.nav-item.active .icon { opacity: 1; }
+.nav-badge {
+  margin-left: auto; background: var(--accent); color: #fff; font-size: 10px;
+  font-weight: 700; padding: 1px 6px; border-radius: 20px; min-width: 18px; text-align: center;
+}
+.nav-badge.green { background: var(--green); }
+.nav-badge.red { background: var(--red); }
+.sidebar-bottom {
+  margin-top: auto; padding: 10px; border-top: 1px solid var(--border);
+}
+.sidebar-user {
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  border-radius: var(--radius); background: var(--bg4);
+}
+.sidebar-user-info .name { font-size: 12px; font-weight: 600; }
+.sidebar-user-info .role { font-size: 10px; color: var(--text3); }
+.sidebar-avatar {
+  width: 28px; height: 28px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+
+/* ─── MAIN ─────────────────────────────────────────── */
+main { flex: 1; overflow-y: auto; overflow-x: hidden; background: var(--bg); padding-bottom: 28px; }
+
+/* ─── PAGE HEADER ─────────────────────────────────── */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 28px 0; margin-bottom: 20px;
+}
+.page-title { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+.page-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ─── STAT CARDS ─────────────────────────────────── */
+.stats-row { display: flex; gap: 12px; padding: 0 28px; margin-bottom: 22px; }
+.stat-card {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius2); padding: 16px 18px; cursor: pointer; transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-card.active { border-color: var(--accent); background: var(--accent-dim); }
+.stat-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 26px; font-weight: 700; margin: 4px 0; letter-spacing: -1px; }
+.stat-sub { font-size: 11px; color: var(--text3); }
+.stat-card.blue .stat-value { color: var(--accent); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.yellow .stat-value { color: var(--yellow); }
+.stat-card.red .stat-value { color: var(--red); }
+.stat-card.purple .stat-value { color: var(--purple); }
+
+/* ─── FILTERS ─────────────────────────────────────── */
+.filters-row {
+  display: flex; align-items: center; gap: 8px; padding: 0 28px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-select {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+  border-radius: var(--radius); padding: 6px 10px; font-size: 12px; outline: none;
+  font-family: inherit; cursor: pointer; transition: border 0.2s;
+}
+.filter-select:focus { border-color: var(--accent); }
+.date-input {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+  border-radius: var(--radius); padding: 6px 10px; font-size: 12px; outline: none;
+  font-family: inherit; cursor: pointer;
+}
+.date-input:focus { border-color: var(--accent); }
+.filter-label { font-size: 11px; color: var(--text3); }
+.btn { 
+  display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px;
+  border-radius: var(--radius); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  border: none; font-family: inherit; transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg4); color: var(--text); }
+.btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.btn-danger:hover { background: var(--red); color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+/* ─── TABLE ─────────────────────────────────────── */
+.table-wrap { padding: 0 28px 30px; }
+.table-container { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius2); overflow: hidden; }
+.table-toolbar {
+  display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.table-count { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--bg4); }
+thead th {
+  padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; cursor: pointer; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg4); }
+tbody td { padding: 11px 14px; font-size: 12.5px; color: var(--text2); }
+tbody td.title-cell { color: var(--text); font-weight: 500; max-width: 300px; }
+.ticket-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); }
+
+/* ─── BADGES ─────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+  border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+.badge.open { background: var(--accent-dim); color: var(--accent); }
+.badge.in-progress { background: var(--yellow-dim); color: var(--yellow); }
+.badge.in-review { background: var(--purple-dim); color: var(--purple); }
+.badge.done { background: var(--green-dim); color: var(--green); }
+.badge.blocked { background: var(--red-dim); color: var(--red); }
+.badge.cancelled { background: rgba(107,107,120,0.15); color: var(--text3); }
+
+.priority-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; }
+.priority-badge.critical { color: var(--red); }
+.priority-badge.high { color: var(--orange); }
+.priority-badge.medium { color: var(--yellow); }
+.priority-badge.low { color: var(--text3); }
+
+/* ─── MODAL / POPUP ─────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 14px;
+  width: 620px; max-height: 90vh; overflow-y: auto;
+  transform: scale(0.96) translateY(10px); transition: transform 0.2s;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-header {
+  display: flex; align-items: center; padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+.modal-close {
+  margin-left: auto; width: 28px; height: 28px; border-radius: 6px;
+  background: var(--bg4); border: 1px solid var(--border); color: var(--text2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.15s;
+}
+.modal-close:hover { background: var(--red-dim); color: var(--red); border-color: rgba(239,68,68,0.3); }
+.modal-body { padding: 20px 22px; }
+.modal-footer {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 14px 22px; border-top: 1px solid var(--border);
+}
+
+/* ─── FORM ELEMENTS ────────────────────────────── */
+.form-row { display: flex; gap: 12px; }
+.form-group { margin-bottom: 14px; flex: 1; }
+.form-label { display: block; font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: var(--radius); color: var(--text); font-size: 13px; padding: 9px 11px;
+  outline: none; transition: border 0.2s; font-family: inherit;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.6); cursor: pointer;
+}
+
+/* ─── DETAIL PANEL ────────────────────────────── */
+.detail-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 400;
+  display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.detail-overlay.open { opacity: 1; pointer-events: all; }
+.detail-panel {
+  width: 480px; background: var(--bg3); border-left: 1px solid var(--border);
+  height: 100%; overflow-y: auto; transform: translateX(30px); transition: transform 0.25s;
+}
+.detail-overlay.open .detail-panel { transform: translateX(0); }
+.detail-header {
+  padding: 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.detail-header-info { flex: 1; }
+.detail-ticket-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.detail-title { font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.3px; }
+.detail-close { cursor: pointer; color: var(--text3); font-size: 18px; padding: 2px; }
+.detail-close:hover { color: var(--text); }
+.detail-body { padding: 20px; }
+.detail-section { margin-bottom: 20px; }
+.detail-section-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.detail-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.detail-meta-item { background: var(--bg4); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.detail-meta-label { font-size: 10px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.detail-meta-value { font-size: 13px; font-weight: 500; }
+.detail-desc { color: var(--text2); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.status-select-inline {
+  background: var(--bg4); border: 1px solid var(--border2); color: var(--text);
+  border-radius: var(--radius); padding: 7px 10px; font-size: 12px;
+  font-family: inherit; outline: none; cursor: pointer; flex: 1;
+}
+.hours-row { display: flex; gap: 8px; align-items: center; }
+.hours-input {
+  background: var(--bg4); border: 1px solid var(--border2); color: var(--text);
+  border-radius: var(--radius); padding: 7px 10px; font-size: 12px;
+  font-family: inherit; outline: none; width: 80px;
+}
+
+/* ─── EMPTY STATE ─────────────────────────────── */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 40px; margin-bottom: 14px; opacity: 0.4; }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 12px; color: var(--text3); }
+
+/* ─── VIEWS ─────────────────────────────────────── */
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+/* ─── KANBAN ─────────────────────────────────────── */
+.kanban-wrap { padding: 0 28px 30px; overflow-x: auto; }
+.kanban-board { display: flex; gap: 14px; min-width: max-content; }
+.kanban-col {
+  width: 240px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius2); flex-shrink: 0; display: flex; flex-direction: column;
+}
+.kanban-col-header {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.kanban-col-title { font-size: 12px; font-weight: 600; }
+.kanban-col-count {
+  background: var(--bg4); color: var(--text3); font-size: 10px; font-weight: 600;
+  padding: 1px 6px; border-radius: 10px;
+}
+.kanban-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.kanban-card {
+  background: var(--bg4); border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 11px 12px; cursor: pointer; transition: border-color 0.15s;
+}
+.kanban-card:hover { border-color: var(--accent); }
+.kanban-card-id { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 5px; }
+.kanban-card-title { font-size: 12px; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
+.kanban-card-meta { display: flex; align-items: center; gap: 5px; }
+
+/* ─── TIMELINE / CALENDAR PAGE ─────────────────── */
+.timeline-wrap { padding: 0 28px 30px; }
+.timeline-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.timeline-month { font-size: 16px; font-weight: 700; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-day-name {
+  text-align: center; font-size: 10px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; padding: 6px 0;
+}
+.cal-cell {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
+  min-height: 80px; padding: 6px; cursor: pointer; transition: border-color 0.15s;
+}
+.cal-cell:hover { border-color: var(--border2); }
+.cal-cell.today { border-color: var(--accent); }
+.cal-cell.other-month { opacity: 0.4; }
+.cal-date { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.cal-cell.today .cal-date { color: var(--accent); }
+.cal-ticket { font-size: 10px; background: var(--accent-dim); color: var(--accent); padding: 2px 5px; border-radius: 3px; margin-bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cal-ticket.done { background: var(--green-dim); color: var(--green); }
+.cal-ticket.blocked { background: var(--red-dim); color: var(--red); }
+
+/* ─── TOASTS ─────────────────────────────────── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 16px; font-size: 12.5px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4); min-width: 260px;
+  animation: slideUp 0.3s ease; color: var(--text);
+}
+.toast.success { border-color: rgba(34,197,94,0.3); }
+.toast.error { border-color: rgba(239,68,68,0.3); }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ─── SHARE LINK COPY ─────────────────────────── */
+.share-box {
+  background: var(--bg4); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 8px;
+}
+.share-url { flex: 1; color: var(--text2); font-family: 'JetBrains Mono', monospace; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ─── SCROLLBAR ─────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ─── LOADING ─────────────────────────────── */
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 10px; color: var(--text3); font-size: 12px; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── CONTEXT MENU ─────────────────────────── */
+.ctx-menu {
+  position: fixed; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); z-index: 600; min-width: 160px; overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4); display: none;
+}
+.ctx-menu.open { display: block; }
+.ctx-item { padding: 8px 13px; font-size: 12px; cursor: pointer; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.ctx-item:hover { background: var(--bg4); color: var(--text); }
+.ctx-item.danger { color: var(--red); }
+.ctx-sep { height: 1px; background: var(--border); margin: 3px 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">F</div>
+      <div class="login-logo-text">Flow<span style="color:var(--accent)">Desk</span></div>
+    </div>
+    <p class="login-sub">Task Intelligence Platform · TSC</p>
+    <label class="login-label" for="li-email">Email</label>
+    <input class="login-input" id="li-email" type="email" placeholder="you@thesleepcompany.in" autocomplete="username">
+    <label class="login-label" for="li-pass">Password</label>
+    <input class="login-input" id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app">
+  <header>
+    <a class="logo" href="#">
+      <div class="logo-icon">F</div>
+      <div class="logo-name">Flow<span>Desk</span></div>
+    </a>
+    <div class="header-sep"></div>
+    <div class="header-breadcrumb">TSC · <span id="page-crumb">Board</span></div>
+    <div class="header-right">
+      <div class="header-search">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search tickets..." id="global-search" oninput="applyFilters()">
+      </div>
+      <button class="btn btn-primary" onclick="openNewTicketModal()">+ New Ticket</button>
+      <div class="avatar" onclick="toggleAvatarMenu()" id="header-avatar">AT</div>
+      <div class="avatar-menu" id="avatar-menu">
+        <div class="avatar-menu-header">
+          <div class="name">Abhishek Tiwari</div>
+          <div class="role">SDE-I @ The Sleep Company</div>
+        </div>
+        <div class="avatar-menu-item" onclick="copyShareLink()">🔗 Copy Assign Link</div>
+        <div class="avatar-menu-item" onclick="navigate('settings')">⚙️ Settings</div>
+        <div class="avatar-menu-item danger" onclick="doLogout()">🚪 Sign Out</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Workspace</div>
+        <div class="nav-item active" onclick="navigate('board')" id="nav-board">
+          <span class="icon">📋</span> Board
+        </div>
+        <div class="nav-item" onclick="navigate('kanban')" id="nav-kanban">
+          <span class="icon">🗂️</span> Kanban
+        </div>
+        <div class="nav-item" onclick="navigate('calendar')" id="nav-calendar">
+          <span class="icon">📅</span> Calendar
+        </div>
+        <div class="nav-item" onclick="navigate('analytics')" id="nav-analytics">
+          <span class="icon">📊</span> Analytics
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Quick Filters</div>
+        <div class="nav-item" onclick="quickFilter('Open')" id="qf-open">
+          <span class="icon">🔵</span> Open <span class="nav-badge" id="sb-open">0</span>
+        </div>
+        <div class="nav-item" onclick="quickFilter('In Progress')" id="qf-inprogress">
+          <span class="icon">🟡</span> In Progress <span class="nav-badge" style="background:var(--yellow)" id="sb-ip">0</span>
+        </div>
+        <div class="nav-item" onclick="quickFilter('Blocked')" id="qf-blocked">
+          <span class="icon">🔴</span> Blocked <span class="nav-badge red" id="sb-blocked">0</span>
+        </div>
+        <div class="nav-item" onclick="quickFilter('Done')" id="qf-done">
+          <span class="icon">✅</span> Done <span class="nav-badge green" id="sb-done">0</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Tools</div>
+        <div class="nav-item" onclick="copyShareLink()">
+          <span class="icon">🔗</span> Share Assign Link
+        </div>
+        <div class="nav-item" onclick="exportCSV()">
+          <span class="icon">📤</span> Export CSV
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AT</div>
+          <div class="sidebar-user-info">
+            <div class="name">Abhishek Tiwari</div>
+            <div class="role">SDE-I · TSC</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- ─── BOARD VIEW ─── -->
+      <div class="view-section active" id="view-board">
+        <div class="page-header">
+          <div class="page-title">All Tickets</div>
+          <div class="page-actions">
+            <button class="btn btn-ghost btn-sm" onclick="refreshTickets()">↻ Refresh</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearFilters()">✕ Clear Filters</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card blue" onclick="quickFilter('')">
+            <div class="stat-label">Total</div>
+            <div class="stat-value" id="s-total">—</div>
+            <div class="stat-sub">All tickets</div>
+          </div>
+          <div class="stat-card yellow" onclick="quickFilter('In Progress')">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value" id="s-ip">—</div>
+            <div class="stat-sub">Active work</div>
+          </div>
+          <div class="stat-card red" onclick="quickFilter('Blocked')">
+            <div class="stat-label">Blocked</div>
+            <div class="stat-value" id="s-blocked">—</div>
+            <div class="stat-sub">Needs attention</div>
+          </div>
+          <div class="stat-card green" onclick="quickFilter('Done')">
+            <div class="stat-label">Done</div>
+            <div class="stat-value" id="s-done">—</div>
+            <div class="stat-sub">Completed</div>
+          </div>
+          <div class="stat-card purple" onclick="quickFilter('Critical', 'priority')">
+            <div class="stat-label">Critical</div>
+            <div class="stat-value" id="s-crit">—</div>
+            <div class="stat-sub">High priority</div>
+          </div>
+        </div>
+
+        <div class="filters-row">
+          <span class="filter-label">From</span>
+          <input type="date" class="date-input" id="f-from" onchange="applyFilters()">
+          <span class="filter-label">To</span>
+          <input type="date" class="date-input" id="f-to" onchange="applyFilters()">
+          <select class="filter-select" id="f-status" onchange="applyFilters()">
+            <option value="">All Status</option>
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>In Review</option>
+            <option>Done</option>
+            <option>Blocked</option>
+            <option>Cancelled</option>
+          </select>
+          <select class="filter-select" id="f-priority" onchange="applyFilters()">
+            <option value="">All Priority</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <select class="filter-select" id="f-type" onchange="applyFilters()">
+            <option value="">All Types</option>
+            <option>Bug</option>
+            <option>Feature</option>
+            <option>Task</option>
+            <option>Improvement</option>
+            <option>Story</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-container">
+            <div class="table-toolbar">
+              <span style="font-size:12px;color:var(--text2);font-weight:600;">Tickets</span>
+              <div class="table-count" id="table-count">Loading...</div>
+            </div>
+            <div id="ticket-table-body">
+              <div class="loading"><div class="spinner"></div> Loading tickets...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── KANBAN VIEW ─── -->
+      <div class="view-section" id="view-kanban">
+        <div class="page-header">
+          <div class="page-title">Kanban Board</div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="openNewTicketModal()">+ New Ticket</button>
+          </div>
+        </div>
+        <div class="kanban-wrap">
+          <div class="kanban-board" id="kanban-board"></div>
+        </div>
+      </div>
+
+      <!-- ─── CALENDAR VIEW ─── -->
+      <div class="view-section" id="view-calendar">
+        <div class="page-header">
+          <div class="page-title">Calendar</div>
+        </div>
+        <div class="timeline-wrap">
+          <div class="timeline-header">
+            <button class="btn btn-ghost btn-sm" onclick="calNav(-1)">← Prev</button>
+            <div class="timeline-month" id="cal-month-label"></div>
+            <button class="btn btn-ghost btn-sm" onclick="calNav(1)">Next →</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </div>
+
+      <!-- ─── ANALYTICS VIEW ─── -->
+      <div class="view-section" id="view-analytics">
+        <div class="page-header">
+          <div class="page-title">Analytics</div>
+        </div>
+        <div style="padding:0 28px 30px">
+          <div id="analytics-content" style="color:var(--text2);font-size:13px;"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════ NEW TICKET MODAL ═══════════════ -->
+<div class="modal-overlay" id="ticket-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Create New Ticket</div>
+      <button class="modal-close" onclick="closeModal('ticket-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input class="form-input" id="t-title" placeholder="Brief summary of the ticket..." maxlength="200">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="t-desc" placeholder="Detailed description, steps to reproduce, acceptance criteria..." rows="4"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="t-type">
+            <option>Task</option><option>Bug</option><option>Feature</option><option>Improvement</option><option>Story</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="t-priority">
+            <option>Medium</option><option>Critical</option><option>High</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="t-status">
+            <option>Open</option><option>In Progress</option><option>In Review</option><option>Done</option><option>Blocked</option><option>Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input class="form-input" id="t-category" placeholder="e.g. Backend, Shopify, WhatsApp">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input type="date" class="form-input" id="t-due">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Est. Hours</label>
+          <input type="number" class="form-input" id="t-est" placeholder="0" min="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assigned By</label>
+          <input class="form-input" id="t-assignedby" placeholder="Manager / colleague name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags (comma separated)</label>
+        <input class="form-input" id="t-tags" placeholder="api, urgent, frontend">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="t-notes" placeholder="Any additional notes, links, or context..." rows="2"></textarea>
+      </div>
+      <input type="hidden" id="t-editing-id">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ticket-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTicket()" id="modal-save-btn">Create Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DETAIL PANEL ═══════════════ -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetailIfOverlay(event)">
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+
+<!-- ═══════════════ CONTEXT MENU ═══════════════ -->
+<div class="ctx-menu" id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAction('open')">🔵 Open</div>
+  <div class="ctx-item" onclick="ctxAction('inprogress')">🟡 In Progress</div>
+  <div class="ctx-item" onclick="ctxAction('review')">🟣 In Review</div>
+  <div class="ctx-item" onclick="ctxAction('done')">✅ Done</div>
+  <div class="ctx-item" onclick="ctxAction('blocked')">🔴 Blocked</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('edit')">✏️ Edit</div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')">🗑️ Delete</div>
+</div>
+
+<!-- ═══════════════ TOASTS ═══════════════ -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ═══════════════ STATE ═══════════════
+let tickets = [];
+let currentView = 'board';
+let ctxTicketId = null;
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let editingId = null;
+
+// ═══════════════ AUTH ═══════════════
+async function doLogin() {
+  const email = document.getElementById('li-email').value;
+  const pass = document.getElementById('li-pass').value;
+  const err = document.getElementById('login-error');
+  err.textContent = '';
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pass })
+    });
+    const d = await r.json();
+    if (d.success) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      init();
+    } else {
+      err.textContent = d.error || 'Invalid credentials';
+    }
+  } catch(e) { err.textContent = 'Connection error'; }
+}
+document.getElementById('li-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('li-email').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.reload();
+}
+async function checkAuth() {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (r.ok) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      init();
+    }
+  } catch(e) {}
+}
+checkAuth();
+
+// ═══════════════ INIT ═══════════════
+async function init() {
+  await loadStats();
+  await loadTickets();
+  setTodayDate();
+}
+
+function setTodayDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('t-due').setAttribute('min', today);
+}
+
+// ═══════════════ NAVIGATION ═══════════════
+function navigate(view) {
+  currentView = view;
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view)?.classList.add('active');
+  document.getElementById('nav-' + view)?.classList.add('active');
+  document.getElementById('page-crumb').textContent = view.charAt(0).toUpperCase() + view.slice(1);
+  closeAllMenus();
+  if (view === 'kanban') renderKanban();
+  if (view === 'calendar') renderCalendar();
+  if (view === 'analytics') renderAnalytics();
+}
+
+function quickFilter(val, field = 'status') {
+  if (field === 'status') { document.getElementById('f-status').value = val; }
+  else if (field === 'priority') { document.getElementById('f-priority').value = val; }
+  navigate('board');
+  applyFilters();
+}
+
+// ═══════════════ TICKETS CRUD ═══════════════
+async function loadTickets() {
+  const params = buildParams();
+  const r = await fetch('/api/tickets?' + params);
+  tickets = await r.json();
+  renderTable();
+  renderKanban();
+}
+
+async function loadStats() {
+  const r = await fetch('/api/tickets/meta/stats');
+  const s = await r.json();
+  document.getElementById('s-total').textContent = s.total;
+  document.getElementById('s-ip').textContent = s.inProgress;
+  document.getElementById('s-blocked').textContent = s.blocked;
+  document.getElementById('s-done').textContent = s.done;
+  document.getElementById('s-crit').textContent = s.critical;
+  document.getElementById('sb-open').textContent = s.open;
+  document.getElementById('sb-ip').textContent = s.inProgress;
+  document.getElementById('sb-blocked').textContent = s.blocked;
+  document.getElementById('sb-done').textContent = s.done;
+}
+
+function buildParams() {
+  const p = new URLSearchParams();
+  const from = document.getElementById('f-from')?.value;
+  const to = document.getElementById('f-to')?.value;
+  const status = document.getElementById('f-status')?.value;
+  const priority = document.getElementById('f-priority')?.value;
+  const type = document.getElementById('f-type')?.value;
+  const search = document.getElementById('global-search')?.value;
+  if (from) p.set('from', from);
+  if (to) p.set('to', to);
+  if (status) p.set('status', status);
+  if (priority) p.set('priority', priority);
+  if (type) p.set('type', type);
+  if (search) p.set('search', search);
+  return p.toString();
+}
+
+function applyFilters() { loadTickets(); }
+function clearFilters() {
+  document.getElementById('f-from').value = '';
+  document.getElementById('f-to').value = '';
+  document.getElementById('f-status').value = '';
+  document.getElementById('f-priority').value = '';
+  document.getElementById('f-type').value = '';
+  document.getElementById('global-search').value = '';
+  loadTickets();
+}
+
+function refreshTickets() { loadStats(); loadTickets(); showToast('Refreshed', 'success'); }
+
+function renderTable() {
+  const container = document.getElementById('ticket-table-body');
+  document.getElementById('table-count').textContent = tickets.length + ' ticket' + (tickets.length!==1?'s':'');
+  if (!tickets.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No tickets found</div><div class="empty-sub">Try adjusting your filters or create a new ticket</div></div>`;
+    return;
+  }
+  container.innerHTML = `<table>
+    <thead><tr>
+      <th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Type</th>
+      <th>Category</th><th>Due Date</th><th>Est. Hrs</th><th>Created</th>
+    </tr></thead>
+    <tbody>
+      ${tickets.map(t => `
+        <tr onclick="openDetail('${t._id}')" oncontextmenu="openCtx(event,'${t._id}')">
+          <td><span class="ticket-id">${t.ticketId||'—'}</span></td>
+          <td class="title-cell">${esc(t.title)}</td>
+          <td>${statusBadge(t.status)}</td>
+          <td>${priorityBadge(t.priority)}</td>
+          <td><span style="color:var(--text3);font-size:11px">${t.type}</span></td>
+          <td><span style="color:var(--text3);font-size:11px">${t.category||'—'}</span></td>
+          <td>${t.dueDate ? fmtDate(t.dueDate) : '<span style="color:var(--text3)">—</span>'}</td>
+          <td>${t.estimatedHours||0}h</td>
+          <td style="color:var(--text3);font-size:11px">${fmtDate(t.createdAt)}</td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function statusBadge(s) {
+  const map = { 'Open':'open','In Progress':'in-progress','In Review':'in-review','Done':'done','Blocked':'blocked','Cancelled':'cancelled' };
+  const dots = { 'Open':'var(--accent)','In Progress':'var(--yellow)','In Review':'var(--purple)','Done':'var(--green)','Blocked':'var(--red)','Cancelled':'var(--text3)' };
+  return `<span class="badge ${map[s]||'open'}"><span class="badge-dot" style="background:${dots[s]||'var(--accent)'}"></span>${s}</span>`;
+}
+function priorityBadge(p) {
+  const icons = { Critical:'🔴', High:'🟠', Medium:'🟡', Low:'⚪' };
+  const cls = { Critical:'critical', High:'high', Medium:'medium', Low:'low' };
+  return `<span class="priority-badge ${cls[p]||'medium'}">${icons[p]||'🟡'} ${p}</span>`;
+}
+function fmtDate(d) { if(!d) return '—'; return new Date(d).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}); }
+function esc(s) { const d=document.createElement('div');d.textContent=s||'';return d.innerHTML; }
+
+// ═══════════════ KANBAN ═══════════════
+function renderKanban() {
+  const board = document.getElementById('kanban-board');
+  if (!board) return;
+  const cols = ['Open','In Progress','In Review','Blocked','Done','Cancelled'];
+  const colColors = { 'Open':'var(--accent)','In Progress':'var(--yellow)','In Review':'var(--purple)','Blocked':'var(--red)','Done':'var(--green)','Cancelled':'var(--text3)' };
+  board.innerHTML = cols.map(col => {
+    const colTickets = tickets.filter(t => t.status === col);
+    return `<div class="kanban-col">
+      <div class="kanban-col-header">
+        <span style="width:7px;height:7px;border-radius:50%;background:${colColors[col]};display:inline-block;"></span>
+        <span class="kanban-col-title">${col}</span>
+        <span class="kanban-col-count">${colTickets.length}</span>
+      </div>
+      <div class="kanban-cards">
+        ${colTickets.map(t=>`
+          <div class="kanban-card" onclick="openDetail('${t._id}')">
+            <div class="kanban-card-id">${t.ticketId||''}</div>
+            <div class="kanban-card-title">${esc(t.title)}</div>
+            <div class="kanban-card-meta">
+              ${priorityBadge(t.priority)}
+              ${t.dueDate ? `<span style="font-size:10px;color:var(--text3);margin-left:auto">${fmtDate(t.dueDate)}</span>` : ''}
+            </div>
+          </div>`).join('')}
+        ${colTickets.length===0?'<div style="color:var(--text3);font-size:11px;padding:10px;text-align:center">No tickets</div>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════ CALENDAR ═══════════════
+function calNav(dir) { calMonth += dir; if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function renderCalendar() {
+  const label = document.getElementById('cal-month-label');
+  const grid = document.getElementById('cal-grid');
+  if(!label||!grid) return;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  label.textContent = months[calMonth] + ' ' + calYear;
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = days.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  for(let i=0;i<first;i++) html+=`<div class="cal-cell other-month"><div class="cal-date"></div></div>`;
+  for(let d=1;d<=daysInMonth;d++) {
+    const isToday = today.getDate()===d && today.getMonth()===calMonth && today.getFullYear()===calYear;
+    const dayTickets = tickets.filter(t => {
+      if (!t.dueDate) return false;
+      const due = new Date(t.dueDate);
+      return due.getDate()===d && due.getMonth()===calMonth && due.getFullYear()===calYear;
+    });
+    html += `<div class="cal-cell${isToday?' today':''}">
+      <div class="cal-date">${d}</div>
+      ${dayTickets.slice(0,3).map(t=>`<div class="cal-ticket ${t.status==='Done'?'done':t.status==='Blocked'?'blocked':''}" onclick="event.stopPropagation();openDetail('${t._id}')">${esc(t.title)}</div>`).join('')}
+      ${dayTickets.length>3?`<div style="font-size:10px;color:var(--text3)">+${dayTickets.length-3} more</div>`:''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// ═══════════════ ANALYTICS ═══════════════
+function renderAnalytics() {
+  const el = document.getElementById('analytics-content');
+  if(!el) return;
+  const byStatus = {};
+  const byPriority = {};
+  const byType = {};
+  let totalHours = 0;
+  tickets.forEach(t => {
+    byStatus[t.status] = (byStatus[t.status]||0)+1;
+    byPriority[t.priority] = (byPriority[t.priority]||0)+1;
+    byType[t.type] = (byType[t.type]||0)+1;
+    totalHours += t.loggedHours||0;
+  });
+  const bar = (val, max, color) => {
+    const pct = max>0?Math.round((val/max)*100):0;
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div style="flex:1;background:var(--bg4);border-radius:3px;height:6px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${color};border-radius:3px;transition:width 0.5s"></div>
+      </div>
+      <span style="font-size:11px;color:var(--text3);width:20px;text-align:right">${val}</span>
+    </div>`;
+  };
+  const maxS = Math.max(...Object.values(byStatus),1);
+  const maxP = Math.max(...Object.values(byPriority),1);
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px">
+      ${[['Total Tickets',tickets.length,'var(--accent)'],['Total Logged Hrs',totalHours+'h','var(--green)'],['Categories',new Set(tickets.map(t=>t.category||'General')).size,'var(--purple)']].map(([l,v,c])=>`
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:18px">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">${l}</div>
+          <div style="font-size:28px;font-weight:700;color:${c}">${v}</div>
+        </div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:18px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:14px">By Status</div>
+        ${Object.entries(byStatus).map(([k,v])=>`<div style="font-size:12px;color:var(--text2);margin-bottom:3px">${k}</div>${bar(v,maxS,'var(--accent)')}`).join('')}
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:18px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:14px">By Priority</div>
+        ${Object.entries(byPriority).map(([k,v])=>`<div style="font-size:12px;color:var(--text2);margin-bottom:3px">${k}</div>${bar(v,maxP,'var(--yellow)')}`).join('')}
+      </div>
+    </div>`;
+}
+
+// ═══════════════ NEW/EDIT TICKET ═══════════════
+function openNewTicketModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Create New Ticket';
+  document.getElementById('modal-save-btn').textContent = 'Create Ticket';
+  ['t-title','t-desc','t-category','t-assignedby','t-tags','t-notes','t-est'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('t-type').value = 'Task';
+  document.getElementById('t-priority').value = 'Medium';
+  document.getElementById('t-status').value = 'Open';
+  // Set min date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('t-due').min = today;
+  document.getElementById('t-due').value = '';
+  openModal('ticket-modal');
+}
+
+function openEditModal(t) {
+  editingId = t._id;
+  document.getElementById('modal-title').textContent = 'Edit Ticket · ' + t.ticketId;
+  document.getElementById('modal-save-btn').textContent = 'Save Changes';
+  document.getElementById('t-title').value = t.title||'';
+  document.getElementById('t-desc').value = t.description||'';
+  document.getElementById('t-type').value = t.type||'Task';
+  document.getElementById('t-priority').value = t.priority||'Medium';
+  document.getElementById('t-status').value = t.status||'Open';
+  document.getElementById('t-category').value = t.category||'';
+  document.getElementById('t-due').value = t.dueDate ? t.dueDate.split('T')[0] : '';
+  document.getElementById('t-est').value = t.estimatedHours||'';
+  document.getElementById('t-assignedby').value = t.assignedBy||'';
+  document.getElementById('t-tags').value = (t.tags||[]).join(', ');
+  document.getElementById('t-notes').value = t.notes||'';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('t-due').min = today;
+  openModal('ticket-modal');
+}
+
+async function saveTicket() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { showToast('Title is required', 'error'); return; }
+  const payload = {
+    title,
+    description: document.getElementById('t-desc').value,
+    type: document.getElementById('t-type').value,
+    priority: document.getElementById('t-priority').value,
+    status: document.getElementById('t-status').value,
+    category: document.getElementById('t-category').value,
+    dueDate: document.getElementById('t-due').value || null,
+    estimatedHours: parseFloat(document.getElementById('t-est').value)||0,
+    assignedBy: document.getElementById('t-assignedby').value,
+    tags: document.getElementById('t-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    notes: document.getElementById('t-notes').value,
+  };
+  try {
+    let r;
+    if (editingId) {
+      r = await fetch('/api/tickets/'+editingId, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    } else {
+      r = await fetch('/api/tickets', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    }
+    if (!r.ok) { const e=await r.json(); showToast(e.error||'Error','error'); return; }
+    closeModal('ticket-modal');
+    showToast(editingId?'Ticket updated':'Ticket created successfully','success');
+    await loadStats(); await loadTickets();
+  } catch(e) { showToast('Network error','error'); }
+}
+
+// ═══════════════ DETAIL PANEL ═══════════════
+function openDetail(id) {
+  const t = tickets.find(x=>x._id===id); if(!t) return;
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-header-info">
+        <div class="detail-ticket-id">${t.ticketId||''} · ${t.type}</div>
+        <div class="detail-title">${esc(t.title)}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          ${statusBadge(t.status)} ${priorityBadge(t.priority)}
+          ${t.tags?.map(tag=>`<span style="background:var(--bg4);color:var(--text3);padding:2px 7px;border-radius:4px;font-size:10px">#${tag}</span>`).join('')||''}
+        </div>
+      </div>
+      <div class="detail-close" onclick="closeDetail()">✕</div>
+    </div>
+    <div class="detail-body">
+      ${t.description?`<div class="detail-section"><div class="detail-section-title">Description</div><div class="detail-desc">${esc(t.description)}</div></div>`:''}
+      <div class="detail-section">
+        <div class="detail-section-title">Details</div>
+        <div class="detail-meta-grid">
+          <div class="detail-meta-item"><div class="detail-meta-label">Category</div><div class="detail-meta-value">${t.category||'—'}</div></div>
+          <div class="detail-meta-item"><div class="detail-meta-label">Due Date</div><div class="detail-meta-value">${fmtDate(t.dueDate)}</div></div>
+          <div class="detail-meta-item"><div class="detail-meta-label">Est. Hours</div><div class="detail-meta-value">${t.estimatedHours||0}h</div></div>
+          <div class="detail-meta-item"><div class="detail-meta-label">Logged Hours</div><div class="detail-meta-value">${t.loggedHours||0}h</div></div>
+          <div class="detail-meta-item"><div class="detail-meta-label">Assigned By</div><div class="detail-meta-value">${t.assignedBy||'—'}</div></div>
+          <div class="detail-meta-item"><div class="detail-meta-label">Created</div><div class="detail-meta-value">${fmtDate(t.createdAt)}</div></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Change Status</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select class="status-select-inline" id="detail-status-sel" onchange="updateTicketField('${t._id}','status',this.value)">
+            ${['Open','In Progress','In Review','Done','Blocked','Cancelled'].map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Log Hours</div>
+        <div class="hours-row">
+          <input class="hours-input" type="number" id="log-hours-input" placeholder="hrs" min="0" step="0.5" value="${t.loggedHours||0}">
+          <button class="btn btn-ghost btn-sm" onclick="logHours('${t._id}')">Update</button>
+        </div>
+      </div>
+      ${t.notes?`<div class="detail-section"><div class="detail-section-title">Notes</div><div class="detail-desc">${esc(t.notes)}</div></div>`:''}
+      <div class="detail-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal(${JSON.stringify(t).replace(/"/g,'&quot;')})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTicket('${t._id}')">🗑️ Delete</button>
+      </div>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+async function updateTicketField(id, field, value) {
+  await fetch('/api/tickets/'+id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({[field]:value}) });
+  showToast('Updated', 'success');
+  await loadStats(); await loadTickets();
+}
+
+async function logHours(id) {
+  const val = parseFloat(document.getElementById('log-hours-input').value)||0;
+  await updateTicketField(id, 'loggedHours', val);
+}
+
+async function deleteTicket(id) {
+  if (!confirm('Delete this ticket?')) return;
+  await fetch('/api/tickets/'+id, { method:'DELETE' });
+  closeDetail();
+  showToast('Ticket deleted', 'success');
+  await loadStats(); await loadTickets();
+}
+
+function closeDetail() { document.getElementById('detail-overlay').classList.remove('open'); }
+function closeDetailIfOverlay(e) { if(e.target === document.getElementById('detail-overlay')) closeDetail(); }
+
+// ═══════════════ CONTEXT MENU ═══════════════
+function openCtx(e, id) {
+  e.preventDefault();
+  ctxTicketId = id;
+  const menu = document.getElementById('ctx-menu');
+  menu.style.left = e.clientX+'px';
+  menu.style.top = e.clientY+'px';
+  menu.classList.add('open');
+}
+function closeCtx() { document.getElementById('ctx-menu').classList.remove('open'); }
+document.addEventListener('click', () => { closeCtx(); closeAllMenus(); });
+
+async function ctxAction(action) {
+  if (!ctxTicketId) return;
+  const statusMap = { open:'Open', inprogress:'In Progress', review:'In Review', done:'Done', blocked:'Blocked' };
+  if (statusMap[action]) {
+    await updateTicketField(ctxTicketId, 'status', statusMap[action]);
+  } else if (action === 'edit') {
+    const t = tickets.find(x=>x._id===ctxTicketId);
+    if (t) openEditModal(t);
+  } else if (action === 'delete') {
+    await deleteTicket(ctxTicketId);
+  }
+  closeCtx();
+}
+
+// ═══════════════ SHARE LINK ═══════════════
+function copyShareLink() {
+  const url = window.location.origin + '/assign';
+  navigator.clipboard.writeText(url).then(() => showToast('Assign link copied to clipboard!', 'success'));
+  closeAllMenus();
+}
+
+// ═══════════════ EXPORT CSV ═══════════════
+function exportCSV() {
+  const headers = ['ID','Title','Status','Priority','Type','Category','Due Date','Est Hours','Logged Hours','Assigned By','Tags','Created'];
+  const rows = tickets.map(t => [
+    t.ticketId, `"${(t.title||'').replace(/"/g,'""')}"`, t.status, t.priority, t.type,
+    t.category||'', t.dueDate?fmtDate(t.dueDate):'', t.estimatedHours||0, t.loggedHours||0,
+    t.assignedBy||'', (t.tags||[]).join(';'), fmtDate(t.createdAt)
+  ]);
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'flowdesk-tickets-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  showToast('CSV exported', 'success');
+}
+
+// ═══════════════ MODAL HELPERS ═══════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') { document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open')); closeDetail(); closeCtx(); } });
+
+// ═══════════════ AVATAR MENU ═══════════════
+function toggleAvatarMenu() { document.getElementById('avatar-menu').classList.toggle('open'); }
+function closeAllMenus() { document.getElementById('avatar-menu')?.classList.remove('open'); }
+
+// ═══════════════ TOASTS ═══════════════
+function showToast(msg, type='success') {
+  const container = document.getElementById('toasts');
+  const icons = { success:'✅', error:'❌' };
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span> <span>${msg}</span>`;
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<div style="position:fixed;bottom:0;left:var(--sidebar-w);right:0;height:28px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--text3);z-index:50;letter-spacing:0.2px;">
+  <span style="opacity:0.5">⚡</span>
+  Product by
+  <span style="color:var(--accent);font-weight:600;">Abhishek Tiwari</span>
+  <span style="color:var(--border2)">·</span>
+  <span style="color:var(--text3)">D2C</span>
+</div>
+</body>
+</html>

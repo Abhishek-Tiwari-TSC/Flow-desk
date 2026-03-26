@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Assign Task · FlowDesk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --bg2: #111113;
+  --bg3: #18181b;
+  --bg4: #1e1e22;
+  --border: #2a2a2f;
+  --border2: #33333a;
+  --text: #e8e8ed;
+  --text2: #a0a0ab;
+  --text3: #6b6b78;
+  --accent: #4f8ef7;
+  --accent2: #3d7af5;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --red: #ef4444;
+  --radius: 8px;
+  --radius2: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; min-height: 100vh; overflow: hidden; }
+
+/* ─── BLURRED BACKGROUND DASHBOARD ─── */
+.bg-dashboard {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  filter: blur(6px) brightness(0.4);
+  pointer-events: none;
+  display: flex;
+}
+.bg-sidebar { width: 230px; background: #111113; border-right: 1px solid #2a2a2f; height: 100%; }
+.bg-main { flex: 1; padding: 24px; }
+.bg-header { height: 52px; background: #111113; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #2a2a2f; }
+.bg-logo { width: 28px; height: 28px; background: var(--accent); border-radius: 6px; margin-right: 10px; }
+.bg-logo-text { font-size: 15px; font-weight: 700; color: #e8e8ed; }
+.bg-nav-item { height: 32px; background: #1e1e22; border-radius: 6px; margin: 6px 10px; }
+.bg-stat { width: 140px; height: 70px; background: #18181b; border: 1px solid #2a2a2f; border-radius: 10px; display: inline-block; margin: 4px; }
+.bg-table { background: #18181b; border: 1px solid #2a2a2f; border-radius: 10px; height: 300px; margin-top: 16px; }
+
+/* ─── OVERLAY ─── */
+.overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+
+/* ─── ASSIGN CARD ─── */
+.assign-card {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius2);
+  width: 540px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 32px 100px rgba(0,0,0,0.8);
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from { transform: scale(0.88) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+/* ─── SCROLLBAR ─── */
+.assign-card::-webkit-scrollbar {
+  width: 4px;
+}
+.assign-card::-webkit-scrollbar-track {
+  background: transparent;
+  margin: var(--radius2) 0;
+}
+.assign-card::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+  transition: background 0.4s ease;
+}
+.assign-card::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.assign-card.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--border2);
+}
+.assign-card.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background: var(--text3);
+}
+/* Firefox */
+.assign-card {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.assign-card.is-scrolling {
+  scrollbar-color: var(--border2) transparent;
+}
+
+.assign-header {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.assign-icon {
+  width: 42px; height: 42px; background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.assign-title { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; }
+.assign-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.assignee-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(79,142,247,0.12); border: 1px solid rgba(79,142,247,0.25);
+  border-radius: 20px; padding: 4px 10px 4px 6px; margin-top: 8px;
+}
+.assignee-avatar {
+  width: 22px; height: 22px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff;
+}
+.assignee-name { font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.assign-body { padding: 20px 24px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: var(--radius); color: var(--text); font-size: 13px; padding: 10px 12px;
+  outline: none; transition: border 0.2s; font-family: inherit;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
+
+/* Scrollbar inside textarea too */
+.form-textarea::-webkit-scrollbar { width: 4px; }
+.form-textarea::-webkit-scrollbar-track { background: transparent; }
+.form-textarea::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+.form-textarea::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+.form-textarea { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+.assign-footer {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.from-label { font-size: 11px; color: var(--text3); }
+.from-label strong { color: var(--text2); }
+.btn-assign {
+  background: var(--accent); color: #fff; border: none; border-radius: var(--radius);
+  padding: 11px 24px; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: background 0.2s; display: flex; align-items: center; gap: 7px;
+}
+.btn-assign:hover { background: var(--accent2); }
+.btn-assign:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── SUCCESS STATE ─── */
+.success-state {
+  padding: 48px 24px; text-align: center; display: none;
+}
+.success-icon { font-size: 52px; margin-bottom: 16px; animation: popIn 0.4s ease; }
+.success-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.4px; }
+.success-sub { color: var(--text2); font-size: 13px; line-height: 1.6; }
+.success-ticket { 
+  background: var(--bg4); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 16px; margin: 16px 0; text-align: left;
+}
+.success-ticket-id { font-size: 11px; color: var(--text3); font-family: monospace; margin-bottom: 4px; }
+.success-ticket-title { font-size: 14px; font-weight: 600; }
+.success-close { 
+  background: var(--bg4); border: 1px solid var(--border); color: var(--text2);
+  border-radius: var(--radius); padding: 9px 20px; font-size: 12px; cursor: pointer;
+  font-family: inherit; margin-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<!-- Blurred Background -->
+<div class="bg-dashboard">
+  <div style="display:flex;flex-direction:column;width:100%;height:100%">
+    <div class="bg-header">
+      <div class="bg-logo"></div>
+      <div class="bg-logo-text">FlowDesk</div>
+    </div>
+    <div style="display:flex;flex:1">
+      <div class="bg-sidebar">
+        <div class="bg-nav-item" style="width:80%;margin-top:14px"></div>
+        <div class="bg-nav-item" style="width:70%"></div>
+        <div class="bg-nav-item" style="width:75%"></div>
+        <div class="bg-nav-item" style="width:65%"></div>
+      </div>
+      <div class="bg-main">
+        <div>
+          <div class="bg-stat"></div>
+          <div class="bg-stat"></div>
+          <div class="bg-stat"></div>
+          <div class="bg-stat"></div>
+        </div>
+        <div class="bg-table"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="overlay">
+  <div class="assign-card">
+    <!-- Form State -->
+    <div id="form-state">
+      <div class="assign-header">
+        <div class="assign-icon">📌</div>
+        <div>
+          <div class="assign-title">Assign a Task to Abhishek</div>
+          <div class="assign-sub">Fill in the details below — task will be added directly to the FlowDesk board</div>
+          <div class="assignee-chip">
+            <div class="assignee-avatar">AT</div>
+            <div class="assignee-name">Abhishek Tiwari · SDE-I @ TSC</div>
+          </div>
+        </div>
+      </div>
+      <div class="assign-body">
+        <div class="form-group">
+          <label class="form-label">Task Title *</label>
+          <input class="form-input" id="a-title" placeholder="What needs to be done?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="a-desc" placeholder="Describe the task, expected output, resources needed..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-select" id="a-priority">
+              <option>Medium</option><option>Critical</option><option>High</option><option>Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-select" id="a-type">
+              <option>Task</option><option>Bug</option><option>Feature</option><option>Improvement</option><option>Story</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category / Project</label>
+            <input class="form-input" id="a-category" placeholder="e.g. WhatsApp, Shopify, Backend">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" class="form-input" id="a-due">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name *</label>
+            <input class="form-input" id="a-from-name" placeholder="Who is assigning this?">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Est. Hours</label>
+            <input type="number" class="form-input" id="a-est" placeholder="0" min="0" step="0.5">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Additional Notes</label>
+          <input class="form-input" id="a-notes" placeholder="Any references, links, or context...">
+        </div>
+      </div>
+      <div class="assign-footer">
+        <div class="from-label">Assigning to: <strong>abhishek.tiwari@thesleepcompany.in</strong></div>
+        <button class="btn-assign" onclick="submitAssign()" id="assign-btn">
+          <span>Assign Task</span> <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Success State -->
+    <div class="success-state" id="success-state">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Task Successfully Assigned to Abhishek!</div>
+      <div class="success-sub">Abhishek will be notified of the new task on his FlowDesk board.</div>
+      <div class="success-ticket" id="success-ticket-info"></div>
+      <div style="color:var(--text3);font-size:12px">You can close this window now.</div>
+      <button class="success-close" onclick="resetForm()">Assign Another Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Set min date to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('a-due').min = today;
+
+// Scroll-to-show / fade-out scrollbar
+const assignCard = document.querySelector('.assign-card');
+let scrollTimer = null;
+assignCard.addEventListener('scroll', () => {
+  assignCard.classList.add('is-scrolling');
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    assignCard.classList.remove('is-scrolling');
+  }, 800);
+});
+
+async function submitAssign() {
+  const title = document.getElementById('a-title').value.trim();
+  const fromName = document.getElementById('a-from-name').value.trim();
+  if (!title) { alert('Please enter a task title'); return; }
+  if (!fromName) { alert('Please enter your name'); return; }
+
+  const btn = document.getElementById('assign-btn');
+  btn.disabled = true; btn.querySelector('span').textContent = 'Assigning...';
+
+  const payload = {
+    title,
+    description: document.getElementById('a-desc').value,
+    priority: document.getElementById('a-priority').value,
+    type: document.getElementById('a-type').value,
+    category: document.getElementById('a-category').value,
+    dueDate: document.getElementById('a-due').value || null,
+    estimatedHours: parseFloat(document.getElementById('a-est').value)||0,
+    assignedBy: fromName,
+    notes: document.getElementById('a-notes').value,
+    status: 'Open',
+  };
+
+  try {
+    const r = await fetch('/api/tickets/external/assign', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.success) {
+      document.getElementById('success-ticket-info').innerHTML = `
+        <div class="success-ticket-id">${d.ticket.ticketId} · ${d.ticket.type} · ${d.ticket.priority}</div>
+        <div class="success-ticket-title">${d.ticket.title}</div>
+        ${d.ticket.dueDate?`<div style="font-size:11px;color:var(--text3);margin-top:4px">Due: ${new Date(d.ticket.dueDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>`:''}
+      `;
+      document.getElementById('form-state').style.display = 'none';
+      document.getElementById('success-state').style.display = 'block';
+    } else {
+      alert('Error: ' + (d.error||'Something went wrong'));
+    }
+  } catch(e) { alert('Network error. Please try again.'); }
+  btn.disabled = false; btn.querySelector('span').textContent = 'Assign Task';
+}
+
+function resetForm() {
+  document.getElementById('form-state').style.display = 'block';
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('a-title').value = '';
+  document.getElementById('a-desc').value = '';
+  document.getElementById('a-from-name').value = '';
+  document.getElementById('a-notes').value = '';
+  document.getElementById('a-due').value = '';
+  document.getElementById('a-est').value = '';
+}
+</script>
+</body>
+</html>
